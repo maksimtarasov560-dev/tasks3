@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная Рефлексия</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            color: #2C3E50;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: #7F8C8D;
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        /* Сетка карточек */
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            width: 100%;
+        }
+
+        .emoji-card {
+            background: #FAFAFA;
+            border: 3px solid #ECF0F1;
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .emoji-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #3498DB;
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+            background: #fff;
+        }
+
+        .emoji-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+            filter: grayscale(0.2);
+            transition: filter 0.3s;
+        }
+
+        .emoji-card:hover .emoji-icon {
+            filter: grayscale(0);
+            transform: scale(1.2);
+        }
+
+        .emoji-label {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: #2C3E50;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Экран результата */
+        .result-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result-icon {
+            font-size: 120px;
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .result-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            color: #2C3E50;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .result-action {
+            font-size: 24px;
+            color: #E74C3C;
+            font-weight: 700;
+            background: #FDEDEC;
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.2);
+        }
+
+        /* Анимации для результата */
+        .animate-wave {
+            animation: wave 1.5s infinite ease-in-out;
+            transform-origin: bottom right;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
+        }
+
+        .animate-shrug {
+            animation: shrug 1s infinite ease-in-out;
+        }
+
+        @keyframes shrug {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* Кнопка сброса */
+        .reset-btn {
+            margin-top: 40px;
+            background: transparent;
+            border: 2px solid #BDC3C7;
+            color: #95A5A6;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s;
+            opacity: 0;
+            animation: fadeIn 1s 2s forwards;
+        }
+
+        .reset-btn:hover {
+            border-color: #2C3E50;
+            color: #2C3E50;
+            background: #ECF0F1;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .emoji-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-title {
+                font-size: 24px;
+            }
+            .result-action {
+                font-size: 18px;
+            }
+            .result-icon {
+                font-size: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Экран выбора -->
+        <div id="selectionScreen">
+            <h1>🎯 Как вам мероприятие?</h1>
+            <p class="subtitle">Выберите смайл, чтобы увидеть задание для зала</p>
+            
+            <div class="emoji-grid">
+                <!-- Положительные -->
+                <div class="emoji-card" onclick="showResult('positive')">
+                    <div class="emoji-icon">🤩</div>
+                    <div class="emoji-label">Вау!<br>Хочу ещё!</div>
+                </div>
+                <div class="emoji-card" onclick="showResult('positive')">
+                    <div class="emoji-icon">😊</div>
+                    <div class="emoji-label">Понравилось<br>Было полезно</div>
+                </div>
+
+                <!-- Нейтральные -->
+                <div class="emoji-card" onclick="showResult('neutral')">
+                    <div class="emoji-icon">😐</div>
+                    <div class="emoji-label">Нормально<br>Есть куда расти</div>
+                </div>
+
+                <!-- Отрицательные -->
+                <div class="emoji-card" onclick="showResult('negative')">
+                    <div class="emoji-icon">😕</div>
+                    <div class="emoji-label">Разочарован<br>Ждал другого</div>
+                </div>
+                <div class="emoji-card" onclick="showResult('negative')">
+                    <div class="emoji-icon">😤</div>
+                    <div class="emoji-label">Не моё<br>Время зря</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран результата -->
+        <div id="resultScreen" class="result-screen">
+            <div id="resultIcon" class="result-icon"></div>
+            <h2 id="resultTitle" class="result-title"></h2>
+            <div id="resultAction" class="result-action"></div>
+            
+            <button class="reset-btn" onclick="resetForm()">🔄 Следующий участник</button>
+        </div>
+    </div>
+
+    <script>
+        const selectionScreen = document.getElementById('selectionScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultAction = document.getElementById('resultAction');
+
+        function showResult(type) {
+            selectionScreen.style.display = 'none';
+            resultScreen.style.display = 'flex';
+
+            if (type === 'positive') {
+                resultIcon.innerHTML = '🙋‍♂️';
+                resultIcon.className = 'result-icon animate-wave';
+                resultTitle.innerText = 'Спасибо за отзыв!';
+                resultAction.innerText = 'Поднимите ПРАВУЮ руку, если вам всё понравилось! 👋';
+                resultAction.style.color = '#27AE60';
+                resultAction.style.background = '#E8F8F5';
+            } 
+            else if (type === 'neutral') {
+                resultIcon.innerHTML = '🖐️';
+                resultIcon.className = 'result-icon';
+                resultTitle.innerText = 'Спасибо за честность!';
+                resultAction.innerText = 'Поднимите ЛЕВУЮ руку 🖐️';
+                resultAction.style.color = '#F39C12';
+                resultAction.style.background = '#FEF9E7';
+            } 
+            else if (type === 'negative') {
+                resultIcon.innerHTML = '🤷‍♂️';
+                resultIcon.className = 'result-icon animate-shrug';
+                resultTitle.innerText = 'Спасибо за отзыв!';
+                resultAction.innerText = 'Сожмите руку в кулак и пожмите плечами 🤷';
+                resultAction.style.color = '#C0392B';
+                resultAction.style.background = '#FDEDEC';
+            }
+        }
+
+        function resetForm() {
+            resultScreen.style.display = 'none';
+            selectionScreen.style.display = 'block';
+            selectionScreen.style.animation = 'none';
+            selectionScreen.offsetHeight;
+            selectionScreen.style.animation = 'popIn 0.5s ease-out';
+        }
+    </script>
+</body>
+</html>
